@@ -1,50 +1,51 @@
-# 🎒 Sistema de Mochila em C
+# 🏗️ Sistema de Montagem da Torre de Fuga
 
-Este projeto implementa um sistema de **inventário (mochila)** com duas abordagens diferentes de estrutura de dados:
-
--   **Vetor (lista sequencial)**
--   **Lista encadeada**
-
-O objetivo é comparar o desempenho entre essas duas estruturas em operações comuns de jogos, como inserção, remoção, listagem e busca de itens.
+Este projeto implementa um **sistema de priorização e montagem de componentes** para a fase final de um jogo, em que o jogador precisa montar uma torre de resgate com os componentes certos, na ordem correta e com a prioridade adequada.
 
 ---
 
 ## 🚀 Funcionalidades
 
-### Estrutura Vetor
+-   **Cadastro de componentes**
 
--   Inserir item
--   Remover item por nome
--   Listar todos os itens
--   Buscar item por nome (busca sequencial)
--   Ordenar os itens por nome (Bubble Sort)
--   Buscar item por nome (busca binária, após ordenar)
--   Contador de comparações exibido em cada busca
+    -   Até 20 componentes
+    -   Cada componente possui:
+        -   Nome (ex: "chip central")
+        -   Tipo (ex: "controle", "suporte", "propulsão")
+        -   Prioridade (1 a 10)
 
-### Estrutura Lista Encadeada
+-   **Ordenação**
 
--   Inserir item
--   Remover item por nome
--   Listar todos os itens
--   Buscar item por nome (busca sequencial)
--   Contador de comparações exibido em cada busca
+    -   **Bubble Sort** → ordenar por nome (string)
+    -   **Insertion Sort** → ordenar por tipo (string)
+    -   **Selection Sort** → ordenar por prioridade (int)
+    -   Cada algoritmo exibe **número de comparações** e **tempo de execução**
+
+-   **Busca binária**
+
+    -   Apenas após ordenação por nome
+    -   Localiza componente-chave necessário para iniciar a montagem da torre
+    -   Exibe número de comparações realizadas
+
+-   **Exibição de componentes**
+    -   Formata e mostra todos os componentes cadastrados
+    -   Confirma visualmente a presença do componente-chave
 
 ---
 
-## 📊 Comparação entre estruturas
+## 📊 Comparação de algoritmos
 
--   **Vetor**
-    -   Inserção e remoção exigem deslocamento dos elementos.
-    -   Permite **busca binária** após ordenar, tornando as pesquisas mais rápidas.
--   **Lista encadeada**
-    -   Inserção e remoção são mais simples (não exigem deslocamentos).
-    -   Busca sempre é sequencial, mais lenta em grandes conjuntos.
+-   **Bubble Sort (nome)** → simples, comparações baseadas em strings
+-   **Insertion Sort (tipo)** → eficiente para listas quase ordenadas
+-   **Selection Sort (prioridade)** → fácil de implementar, mas não é estável
+-   **Busca binária** → muito rápida em vetor ordenado, reduz número de comparações em relação à busca sequencial
 
 ---
 
 ## 🖥️ Como executar
 
-1. Compile o código (exemplo usando GCC):
-    ```bash
-    gcc mochila.c -o mochila
-    ```
+1. Compile o código:
+
+```bash
+gcc torre_fuga.c -o torre_fuga
+```
