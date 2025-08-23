@@ -1,167 +1,328 @@
 #include <stdio.h>
-#include <string.h>
 #include <stdlib.h>
+#include <string.h>
 
-#define MAX_ITENS 10
+#define MAX_ITENS 100
 
-// Definição da struct Item
+// =============================
+// STRUCTS
+// =============================
 typedef struct
 {
-    char nome[30];  // Nome do item (ex: AK-47, Kit Médico)
-    char tipo[20];  // Tipo do item (ex: arma, munição, cura)
-    int quantidade; // Quantidade disponível
+    char nome[30];
+    char tipo[20];
+    int quantidade;
 } Item;
 
-// Vetor global para armazenar os itens da mochila
-Item mochila[MAX_ITENS];
-int totalItens = 0;
-
-// Função para cadastrar um novo item
-void inserirItem()
+typedef struct No
 {
-    if (totalItens >= MAX_ITENS)
-    {
-        printf("\n⚠️ Mochila cheia! Não é possível adicionar mais itens.\n");
-        return;
-    }
+    Item dados;
+    struct No *proximo;
+} No;
 
-    Item novo;
-    printf("\nDigite o nome do item: ");
-    scanf(" %[^\n]", novo.nome); // Lê string com espaço
-    printf("Digite o tipo do item (arma, munição, cura, etc): ");
-    scanf(" %[^\n]", novo.tipo);
-    printf("Digite a quantidade: ");
-    scanf("%d", &novo.quantidade);
+// =============================
+// VARIÁVEIS GLOBAIS
+// =============================
+Item mochilaVetor[MAX_ITENS];
+int totalItensVetor = 0;
 
-    mochila[totalItens] = novo;
-    totalItens++;
+No *mochilaLista = NULL;
 
-    printf("\n✅ Item adicionado com sucesso!\n");
-}
+// Contadores de comparações
+int comparacoesSequencial = 0;
+int comparacoesBinaria = 0;
 
-// Função para remover item pelo nome
-void removerItem()
+// =============================
+// FUNÇÕES VETOR
+// =============================
+void inserirItemVetor(Item novo)
 {
-    if (totalItens == 0)
+    if (totalItensVetor < MAX_ITENS)
     {
-        printf("\n⚠️ A mochila está vazia, não há itens para remover.\n");
-        return;
-    }
-
-    char nomeRemover[30];
-    printf("\nDigite o nome do item a remover: ");
-    scanf(" %[^\n]", nomeRemover);
-
-    int encontrado = -1;
-    for (int i = 0; i < totalItens; i++)
-    {
-        if (strcmp(mochila[i].nome, nomeRemover) == 0)
-        {
-            encontrado = i;
-            break;
-        }
-    }
-
-    if (encontrado != -1)
-    {
-        // Desloca os itens para preencher o espaço removido
-        for (int j = encontrado; j < totalItens - 1; j++)
-        {
-            mochila[j] = mochila[j + 1];
-        }
-        totalItens--;
-        printf("\n🗑️ Item removido com sucesso!\n");
+        mochilaVetor[totalItensVetor++] = novo;
+        printf("Item inserido no vetor!\n");
     }
     else
     {
-        printf("\n❌ Item não encontrado na mochila.\n");
+        printf("Mochila (vetor) cheia!\n");
     }
 }
 
-// Função para listar todos os itens
-void listarItens()
+void removerItemVetor(char nome[])
 {
-    if (totalItens == 0)
+    for (int i = 0; i < totalItensVetor; i++)
     {
-        printf("\n📭 Mochila vazia.\n");
-        return;
-    }
-
-    printf("\n📦 Itens na mochila:\n");
-    for (int i = 0; i < totalItens; i++)
-    {
-        printf("🔹 Nome: %s | Tipo: %s | Quantidade: %d\n",
-               mochila[i].nome, mochila[i].tipo, mochila[i].quantidade);
-    }
-}
-
-// Função para buscar item pelo nome (busca sequencial)
-void buscarItem()
-{
-    if (totalItens == 0)
-    {
-        printf("\n📭 Mochila vazia.\n");
-        return;
-    }
-
-    char nomeBuscar[30];
-    printf("\nDigite o nome do item a buscar: ");
-    scanf(" %[^\n]", nomeBuscar);
-
-    for (int i = 0; i < totalItens; i++)
-    {
-        if (strcmp(mochila[i].nome, nomeBuscar) == 0)
+        if (strcmp(mochilaVetor[i].nome, nome) == 0)
         {
-            printf("\n🔎 Item encontrado:\n");
-            printf("Nome: %s | Tipo: %s | Quantidade: %d\n",
-                   mochila[i].nome, mochila[i].tipo, mochila[i].quantidade);
+            for (int j = i; j < totalItensVetor - 1; j++)
+            {
+                mochilaVetor[j] = mochilaVetor[j + 1];
+            }
+            totalItensVetor--;
+            printf("Item removido do vetor!\n");
             return;
         }
     }
-
-    printf("\n❌ Item não encontrado na mochila.\n");
+    printf("Item nao encontrado no vetor!\n");
 }
 
-// Função principal
-int main()
+void listarItensVetor()
 {
-    int opcao;
+    if (totalItensVetor == 0)
+    {
+        printf("Mochila (vetor) vazia!\n");
+        return;
+    }
+    for (int i = 0; i < totalItensVetor; i++)
+    {
+        printf("[%d] Nome: %s | Tipo: %s | Quantidade: %d\n",
+               i + 1, mochilaVetor[i].nome, mochilaVetor[i].tipo, mochilaVetor[i].quantidade);
+    }
+}
 
+int buscarSequencialVetor(char nome[])
+{
+    comparacoesSequencial = 0;
+    for (int i = 0; i < totalItensVetor; i++)
+    {
+        comparacoesSequencial++;
+        if (strcmp(mochilaVetor[i].nome, nome) == 0)
+        {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void ordenarVetor()
+{
+    for (int i = 0; i < totalItensVetor - 1; i++)
+    {
+        for (int j = i + 1; j < totalItensVetor; j++)
+        {
+            if (strcmp(mochilaVetor[i].nome, mochilaVetor[j].nome) > 0)
+            {
+                Item temp = mochilaVetor[i];
+                mochilaVetor[i] = mochilaVetor[j];
+                mochilaVetor[j] = temp;
+            }
+        }
+    }
+    printf("Itens no vetor ordenados por nome!\n");
+}
+
+int buscarBinariaVetor(char nome[])
+{
+    int inicio = 0, fim = totalItensVetor - 1;
+    comparacoesBinaria = 0;
+
+    while (inicio <= fim)
+    {
+        int meio = (inicio + fim) / 2;
+        comparacoesBinaria++;
+
+        int cmp = strcmp(mochilaVetor[meio].nome, nome);
+        if (cmp == 0)
+        {
+            return meio;
+        }
+        else if (cmp < 0)
+        {
+            inicio = meio + 1;
+        }
+        else
+        {
+            fim = meio - 1;
+        }
+    }
+    return -1;
+}
+
+// =============================
+// FUNÇÕES LISTA ENCADEADA
+// =============================
+void inserirItemLista(Item novo)
+{
+    No *novoNo = (No *)malloc(sizeof(No));
+    novoNo->dados = novo;
+    novoNo->proximo = mochilaLista;
+    mochilaLista = novoNo;
+    printf("Item inserido na lista!\n");
+}
+
+void removerItemLista(char nome[])
+{
+    No *atual = mochilaLista, *anterior = NULL;
+    while (atual != NULL)
+    {
+        if (strcmp(atual->dados.nome, nome) == 0)
+        {
+            if (anterior == NULL)
+            {
+                mochilaLista = atual->proximo;
+            }
+            else
+            {
+                anterior->proximo = atual->proximo;
+            }
+            free(atual);
+            printf("Item removido da lista!\n");
+            return;
+        }
+        anterior = atual;
+        atual = atual->proximo;
+    }
+    printf("Item nao encontrado na lista!\n");
+}
+
+void listarItensLista()
+{
+    if (mochilaLista == NULL)
+    {
+        printf("Mochila (lista) vazia!\n");
+        return;
+    }
+    No *atual = mochilaLista;
+    int i = 1;
+    while (atual != NULL)
+    {
+        printf("[%d] Nome: %s | Tipo: %s | Quantidade: %d\n",
+               i++, atual->dados.nome, atual->dados.tipo, atual->dados.quantidade);
+        atual = atual->proximo;
+    }
+}
+
+No *buscarSequencialLista(char nome[])
+{
+    comparacoesSequencial = 0;
+    No *atual = mochilaLista;
+    while (atual != NULL)
+    {
+        comparacoesSequencial++;
+        if (strcmp(atual->dados.nome, nome) == 0)
+        {
+            return atual;
+        }
+        atual = atual->proximo;
+    }
+    return NULL;
+}
+
+// =============================
+// MENU
+// =============================
+Item criarItem()
+{
+    Item novo;
+    printf("Nome: ");
+    scanf(" %[^\n]", novo.nome);
+    printf("Tipo: ");
+    scanf(" %[^\n]", novo.tipo);
+    printf("Quantidade: ");
+    scanf("%d", &novo.quantidade);
+    return novo;
+}
+
+void menuVetor()
+{
+    int opc;
+    char nome[30];
     do
     {
-        printf("\n===== MOCHILA VIRTUAL - CÓDIGO DA ILHA =====\n");
-        printf("1. Adicionar item\n");
-        printf("2. Remover item\n");
-        printf("3. Listar itens\n");
-        printf("4. Buscar item\n");
-        printf("0. Sair\n");
-        printf("Escolha uma opção: ");
-        scanf("%d", &opcao);
+        printf("\n=== Mochila (Vetor) ===\n");
+        printf("1. Inserir item\n2. Remover item\n3. Listar itens\n4. Buscar sequencial\n5. Ordenar\n6. Buscar binaria\n0. Voltar\nOpcao: ");
+        scanf("%d", &opc);
 
-        switch (opcao)
+        switch (opc)
         {
         case 1:
-            inserirItem();
-            listarItens();
+            inserirItemVetor(criarItem());
             break;
         case 2:
-            removerItem();
-            listarItens();
+            printf("Nome para remover: ");
+            scanf(" %[^\n]", nome);
+            removerItemVetor(nome);
             break;
         case 3:
-            listarItens();
+            listarItensVetor();
             break;
         case 4:
-            buscarItem();
+            printf("Nome para buscar: ");
+            scanf(" %[^\n]", nome);
+            if (buscarSequencialVetor(nome) != -1)
+                printf("Item encontrado! Comparacoes: %d\n", comparacoesSequencial);
+            else
+                printf("Item nao encontrado. Comparacoes: %d\n", comparacoesSequencial);
             break;
-        case 0:
-            printf("\n🏝️ Saindo da mochila virtual... até a próxima!\n");
+        case 5:
+            ordenarVetor();
             break;
-        default:
-            printf("\n⚠️ Opção inválida, tente novamente.\n");
+        case 6:
+            printf("Nome para buscar (binaria): ");
+            scanf(" %[^\n]", nome);
+            if (buscarBinariaVetor(nome) != -1)
+                printf("Item encontrado! Comparacoes: %d\n", comparacoesBinaria);
+            else
+                printf("Item nao encontrado. Comparacoes: %d\n", comparacoesBinaria);
+            break;
         }
+    } while (opc != 0);
+}
 
-    } while (opcao != 0);
+void menuLista()
+{
+    int opc;
+    char nome[30];
+    do
+    {
+        printf("\n=== Mochila (Lista Encadeada) ===\n");
+        printf("1. Inserir item\n2. Remover item\n3. Listar itens\n4. Buscar sequencial\n0. Voltar\nOpcao: ");
+        scanf("%d", &opc);
+
+        switch (opc)
+        {
+        case 1:
+            inserirItemLista(criarItem());
+            break;
+        case 2:
+            printf("Nome para remover: ");
+            scanf(" %[^\n]", nome);
+            removerItemLista(nome);
+            break;
+        case 3:
+            listarItensLista();
+            break;
+        case 4:
+            printf("Nome para buscar: ");
+            scanf(" %[^\n]", nome);
+            if (buscarSequencialLista(nome) != NULL)
+                printf("Item encontrado! Comparacoes: %d\n", comparacoesSequencial);
+            else
+                printf("Item nao encontrado. Comparacoes: %d\n", comparacoesSequencial);
+            break;
+        }
+    } while (opc != 0);
+}
+
+int main()
+{
+    int opc;
+    do
+    {
+        printf("\n=== SISTEMA DE MOCHILA ===\n");
+        printf("1. Usar vetor\n2. Usar lista encadeada\n0. Sair\nOpcao: ");
+        scanf("%d", &opc);
+
+        switch (opc)
+        {
+        case 1:
+            menuVetor();
+            break;
+        case 2:
+            menuLista();
+            break;
+        }
+    } while (opc != 0);
 
     return 0;
 }
